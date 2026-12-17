@@ -55,6 +55,8 @@ main { flex: 1; display: flex; min-height: 0; }
 .msg.user { background: var(--user); align-self: flex-end; }
 .msg.assistant { background: var(--assistant); align-self: flex-start; }
 .msg .body { white-space: pre-wrap; word-wrap: break-word; }
+.msg .math-display { overflow-x: auto; overflow-y: hidden; }
+.msg .math-display .katex-display { margin: 0.5em 0; }
 .msg time { display: block; font-size: 11px; color: var(--muted); margin-top: 4px; }
 blockquote {
   margin: 0 0 6px; padding: 4px 10px; border-left: 3px solid var(--accent);

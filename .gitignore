@@ -2,3 +2,4 @@ data/
 reader
 .DS_Store
 static/pdfjs/
+static/katex/

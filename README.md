@@ -14,7 +14,8 @@ go run .                     # default port 8080; -port N or PORT=N to change
 Flags: `-port`, `-host` (default `0.0.0.0`), `-data` (default `./data`, holds
 downloaded docs and `state.json` with chat history). No build step for the
 frontend; `static/` is embedded into the binary. Run `scripts/fetch-pdfjs.sh`
-once first to download the PDF.js viewer into `static/pdfjs/` (not checked in).
+and `scripts/fetch-katex.sh` once first to download the PDF.js viewer and
+KaTeX into `static/pdfjs/` and `static/katex/` (not checked in).
 Requires `pdftotext` (Homebrew `poppler`) for PDFs.
 
 Open `http://<host>:<port>` in a browser, paste a URL, chat.
@@ -26,7 +27,8 @@ while the server is running; the instructions in `AGENTS.md` tell it to attach t
 document for each incoming question, and post replies via `/api/reply`. The
 header in the UI shows whether a session is attached.
 
-Replies are plain text; the UI does not render Markdown.
+Replies are plain text; the UI does not render Markdown, but renders LaTeX
+math in `\(...\)` and `\[...\]` with KaTeX (not `$`).
 
 ## HTTP API
 

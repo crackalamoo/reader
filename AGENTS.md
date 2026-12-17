@@ -16,7 +16,8 @@ go run .                     # default port 8080; -port N or PORT=N to change
 Flags: `-port`, `-host` (default `0.0.0.0`), `-data` (default `./data`, holds
 downloaded docs and `state.json` with chat history). No build step for the
 frontend; `static/` is embedded into the binary. Run `scripts/fetch-pdfjs.sh`
-once first to download the PDF.js viewer into `static/pdfjs/` (not checked in).
+and `scripts/fetch-katex.sh` once first to download the PDF.js viewer and
+KaTeX into `static/pdfjs/` and `static/katex/` (not checked in).
 Requires `pdftotext` (Homebrew `poppler`) for PDFs.
 
 Open `http://<host>:<port>` in a browser, paste a URL, chat.
@@ -54,7 +55,7 @@ curl -s -X POST http://127.0.0.1:<port>/api/reply -H 'Content-Type: application/
 ```
 
 Only requests from 127.0.0.1 are accepted on `/agent` and `/api/reply`. Write
-replies as plain text (the UI does not render Markdown). Use a heredoc or a
+replies as plain text with math as LaTeX in `\(...\)` / `\[...\]` (no `$`, no Markdown). Use a heredoc or a
 temp JSON file for long answers rather than escaping by hand.
 
 ## HTTP API

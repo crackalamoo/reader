@@ -98,7 +98,7 @@ function render(m, live = false) {
   }
   const p = document.createElement("div");
   p.className = "body";
-  p.textContent = m.text;
+  renderText(p, m.text);
   div.appendChild(p);
   const t = document.createElement("time");
   t.textContent = new Date(m.time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -111,6 +111,72 @@ function render(m, live = false) {
   } else {
     els.messages.scrollTop = els.messages.scrollHeight;
   }
+}
+
+// --- math ---------------------------------------------------------------
+
+// Splits message text into plain-text and math segments:
+//   \[...\]  display math (may span lines);
+//   \(...\)  inline math.
+// Dollar signs are never math. An opener with no matching closer, or with
+// nothing between the delimiters, stays literal text.
+function splitMath(text) {
+  const out = [];
+  let buf = "";
+  const flush = () => { if (buf) out.push({ math: false, text: buf }); buf = ""; };
+  // Index of the backslash of the closing delimiter (\) or \]), or -1.
+  // Steps over other backslash pairs (e.g. \\ or \{) so they never close.
+  const findClose = (from, closer) => {
+    for (let j = from; j < text.length - 1; j++) {
+      if (text[j] !== "\\") continue;
+      if (text[j + 1] === closer) return j;
+      j++;
+    }
+    return -1;
+  };
+  let i = 0;
+  while (i < text.length) {
+    if (text[i] === "\\" && (text[i + 1] === "(" || text[i + 1] === "[")) {
+      const display = text[i + 1] === "[";
+      const end = findClose(i + 2, display ? "]" : ")");
+      const tex = end === -1 ? "" : text.slice(i + 2, end).trim();
+      if (tex) {
+        flush();
+        out.push({ math: true, display, text: tex });
+        i = end + 2;
+        continue;
+      }
+    }
+    buf += text[i]; i++;
+  }
+  flush();
+  return out;
+}
+
+// Renders message text into el: plain segments as text nodes (never HTML),
+// math through KaTeX. Without KaTeX loaded, the raw text is shown as-is.
+function renderText(el, text) {
+  if (!window.katex) { el.textContent = text; return; }
+  const segs = splitMath(text);
+  segs.forEach((s, k) => {
+    if (!s.math) {
+      let t = s.text;
+      // A display block is its own line; drop the newlines around it so they
+      // don't add blank lines under white-space: pre-wrap.
+      if (segs[k - 1]?.display) t = t.replace(/^\n/, "");
+      if (segs[k + 1]?.display) t = t.replace(/\n$/, "");
+      if (t) el.appendChild(document.createTextNode(t));
+      return;
+    }
+    const m = document.createElement(s.display ? "div" : "span");
+    m.className = s.display ? "math-display" : "math";
+    try {
+      katex.render(s.text, m, { throwOnError: false, displayMode: s.display });
+    } catch {
+      m.textContent = s.display ? `\\[${s.text}\\]` : `\\(${s.text}\\)`;
+    }
+    el.appendChild(m);
+  });
 }
 
 function updatePending() {
