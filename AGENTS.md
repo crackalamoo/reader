@@ -56,7 +56,8 @@ curl -s -X POST http://127.0.0.1:<port>/api/reply -H 'Content-Type: application/
 
 Only requests from 127.0.0.1 are accepted on `/agent` and `/api/reply`. Write
 replies as plain text with math as LaTeX in `\(...\)` / `\[...\]` (no `$`, no Markdown). Use a heredoc or a
-temp JSON file for long answers rather than escaping by hand.
+temp JSON file for long answers rather than escaping by hand. The reply is the
+answer: don't repeat or summarize it in your own session.
 
 ## HTTP API
 
